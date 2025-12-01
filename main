@@ -1,0 +1,608 @@
+import React, { useState } from 'react';
+import {  
+  Heart, 
+  MapPin, 
+  Award, 
+  TrendingUp, 
+  ChevronRight, 
+  Check, 
+  Menu, 
+  X,
+  Star,
+  Users,
+  Target,
+  Sparkles,
+  MessageCircle,
+  Search,
+  Loader2
+} from 'lucide-react';
+
+// --- GEMINI API UTILITIES ---
+const GEMINI_API_KEY = ""; // ⚠️ ここにAPIキーを入力してください
+
+const callGeminiAPI = async (prompt, systemInstruction) => {
+  if (!GEMINI_API_KEY) {
+    // APIキーがない場合のモック動作（デモ用）
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    return "【デモモード】APIキーが設定されていませんが、AIは以下のように回答します。\n\n「千葉県出身で努力家の選手をお探しですね。それなら、習志野高校出身の鈴木さくら選手がぴったりです。彼女は昨年のステップアップツアーで悔しい思いをしましたが、毎日誰よりも遅くまで練習場に残る姿勢が、社長の『努力は裏切らない』という信条と深く共鳴するはずです。」";
+  }
+
+  try {
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${GEMINI_API_KEY}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          systemInstruction: { parts: [{ text: systemInstruction }] }
+        }),
+      }
+    );
+    const data = await response.json();
+    return data.candidates?.[0]?.content?.parts?.[0]?.text || "申し訳ありません。AIの応答を取得できませんでした。";
+  } catch (error) {
+    console.error("Gemini API Error:", error);
+    return "エラーが発生しました。もう一度お試しください。";
+  }
+};
+
+const LandingPage = () => {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  return (
+    <div className="min-h-screen bg-white font-sans text-slate-800">
+      
+      {/* Navigation */}
+      <nav className="fixed w-full z-50 bg-white/95 backdrop-blur-sm border-b border-slate-100">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-20">
+            <div className="flex items-center gap-2">
+              <div className="w-10 h-10 bg-emerald-800 rounded-full flex items-center justify-center text-white">
+                <Target size={24} />
+              </div>
+              <span className="font-serif font-bold text-2xl tracking-tight text-slate-900">Golf Yell<span className="text-sm text-emerald-700 ml-1 font-sans">Patronage</span></span>
+            </div>
+            
+            <div className="hidden md:flex space-x-8 items-center">
+              <a href="#mission" className="text-slate-600 hover:text-emerald-800 font-medium transition-colors">私たちの使命</a>
+              <a href="#plans" className="text-slate-600 hover:text-emerald-800 font-medium transition-colors">支援プラン</a>
+              <a href="#ai-demo" className="flex items-center gap-1 text-emerald-700 font-bold hover:text-emerald-900 transition-colors">
+                <Sparkles size={16} /> AI体験
+              </a>
+              <button className="bg-emerald-800 hover:bg-emerald-900 text-white px-6 py-2.5 rounded-full font-medium transition-all shadow-md hover:shadow-lg">
+                スポンサー登録（無料）
+              </button>
+            </div>
+
+            <div className="md:hidden">
+              <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="text-slate-600">
+                {isMenuOpen ? <X /> : <Menu />}
+              </button>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      {/* Hero Section */}
+      <div className="relative pt-32 pb-24 overflow-hidden">
+        <div className="absolute inset-0 z-0">
+          <img 
+            src="https://images.unsplash.com/photo-1535131749006-b7f58c99034b?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80" 
+            alt="Golf Course Sunlight" 
+            className="w-full h-full object-cover opacity-30"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-emerald-900/90 to-slate-900/40"></div>
+        </div>
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-white">
+          <div className="max-w-3xl">
+            <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur border border-white/20 px-4 py-1.5 rounded-full text-sm font-medium mb-8">
+              <Heart size={16} className="text-pink-400 fill-pink-400" />
+              <span>地域企業 × 次世代アスリート支援PF</span>
+            </div>
+            
+            <h1 className="text-4xl md:text-6xl font-serif font-bold leading-tight mb-8 drop-shadow-lg">
+              その一打を、<br/>
+              企業が支える翼に変える。
+            </h1>
+            
+            <p className="text-lg md:text-xl text-slate-100 mb-10 leading-relaxed max-w-2xl font-light">
+              年間数百万の活動費と戦う、地元の若手プロゴルファーたち。<br/>
+              あなたの会社の「応援」が、彼女たちの夢を繋ぎ、<br/>
+              やがて地域を照らす「希望」になります。
+            </p>
+            
+            <div className="flex flex-col sm:flex-row gap-4">
+              <button className="bg-white text-emerald-900 px-8 py-4 rounded-full font-bold text-lg hover:bg-slate-50 transition-all shadow-xl flex items-center justify-center gap-2">
+                地元の選手を探す
+                <ChevronRight size={20} />
+              </button>
+              <button className="bg-transparent border border-white/40 text-white px-8 py-4 rounded-full font-bold text-lg hover:bg-white/10 transition-all flex items-center justify-center gap-2">
+                仕組みを知る
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Mission / Story */}
+      <section id="mission" className="py-24 bg-slate-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid md:grid-cols-2 gap-16 items-center">
+            <div className="relative">
+              <div className="absolute -top-4 -left-4 w-24 h-24 bg-emerald-100 rounded-full mix-blend-multiply filter blur-xl opacity-70"></div>
+              <img 
+                src="https://images.unsplash.com/photo-1593111774648-9a647909eb9b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" 
+                alt="Woman Golfer Practice" 
+                className="relative rounded-2xl shadow-2xl z-10"
+              />
+              <div className="absolute -bottom-6 -right-6 bg-white p-6 rounded-xl shadow-xl z-20 max-w-xs">
+                <p className="font-serif italic text-slate-600 text-sm">
+                  「試合に出るための遠征費が足りない...そんな時、地元の社長様の応援が私を救ってくれました」
+                </p>
+                <div className="mt-4 flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-slate-200 overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1564769662533-4f00a87b4056?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80" alt="Pro" />
+                  </div>
+                  <div>
+                    <div className="font-bold text-sm">鈴木 さくら</div>
+                    <div className="text-xs text-slate-500">千葉県出身 / プロ3年目</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h2 className="text-3xl font-serif font-bold text-slate-900 mb-6">
+                才能ある若者が、<br/>資金難で夢を諦めないために。
+              </h2>
+              <p className="text-slate-600 leading-relaxed mb-6">
+                女子プロゴルファーの世界は華やかに見えますが、下部ツアーで戦う選手の現実は過酷です。遠征費、プレー費、コーチ代...年間500万円以上の活動資金が必要です。
+              </p>
+              <p className="text-slate-600 leading-relaxed mb-8">
+                Golf Yell Patronageは、**「サービスを買う」場所ではありません。** <br/>
+                地元の若き才能の「スポンサー（後援者）」となり、共に夢を追いかけるプラットフォームです。<br/>
+                <br/>
+                支援への感謝として、選手たちは全力のプレーと、特別な体験（ラウンドや交流）をお返しします。
+              </p>
+              
+              <div className="space-y-4">
+                <FeatureItem icon={<MapPin />} text="同郷・出身校など「地縁」で繋がるAIマッチング" />
+                <FeatureItem icon={<Check />} text="支援金はすべて活動資金として透明管理" />
+                <FeatureItem icon={<TrendingUp />} text="企業の地域貢献・SDGs活動としてPR可能" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* AI Matching Logic (Static Explanation) */}
+      <section className="py-24 bg-slate-900 text-white overflow-hidden relative">
+        <div className="absolute top-0 left-0 w-full h-full overflow-hidden z-0">
+          <div className="absolute top-[-10%] right-[-5%] w-96 h-96 bg-emerald-600/20 rounded-full blur-3xl"></div>
+          <div className="absolute bottom-[-10%] left-[-5%] w-96 h-96 bg-blue-600/20 rounded-full blur-3xl"></div>
+        </div>
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+             <div className="inline-block px-3 py-1 border border-emerald-500/50 rounded-full text-emerald-400 text-xs font-bold mb-6">
+                AI RELATION MATCHING
+              </div>
+              <h2 className="text-3xl md:text-5xl font-serif font-bold mb-6">
+                心から応援できる<br/>
+                「運命の選手」に出会う。
+              </h2>
+               <p className="text-slate-300 text-lg mb-8 leading-relaxed">
+                単にゴルフが上手い選手を探すのではありません。<br/>
+                AIが、社長の出身地、出身校、そして「どのような精神性（プレースタイル）を応援したいか」を分析。<br/>
+                まるで娘や家族のように思える、あなただけの支援先をご提案します。
+              </p>
+          </div>
+
+          <div className="grid lg:grid-cols-2 gap-16 items-start">
+            <div className="grid gap-6">
+              <div className="bg-white/5 p-6 rounded-xl border border-white/10 flex gap-4">
+                <div className="p-3 bg-emerald-900/50 rounded-lg h-fit">
+                  <MapPin className="text-emerald-400" size={24} />
+                </div>
+                <div>
+                  <h4 className="font-bold text-lg mb-1">故郷の誇りを育てる</h4>
+                  <p className="text-slate-400 text-sm">「〇〇県出身」「〇〇高校卒業」など、地元の共通点を持つ選手を優先的にレコメンドします。</p>
+                </div>
+              </div>
+              <div className="bg-white/5 p-6 rounded-xl border border-white/10 flex gap-4">
+                <div className="p-3 bg-emerald-900/50 rounded-lg h-fit">
+                  <Users className="text-emerald-400" size={24} />
+                </div>
+                <div>
+                  <h4 className="font-bold text-lg mb-1">社風に合う人柄</h4>
+                  <p className="text-slate-400 text-sm">「ひたむきな努力家」「明るいムードメーカー」など、御社のカラーに合う性格の選手とマッチングします。</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="relative">
+              <div className="bg-white text-slate-900 rounded-2xl p-6 shadow-2xl max-w-sm mx-auto transform rotate-2 hover:rotate-0 transition-transform duration-500">
+                <div className="flex items-center gap-2 mb-4 text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full w-fit">
+                  <Target size={14} />
+                  マッチ度 98%: 同じ高校の後輩です！
+                </div>
+                <div className="aspect-[4/3] bg-slate-200 rounded-xl mb-4 overflow-hidden relative">
+                  <img src="https://images.unsplash.com/photo-1628751502422-9b24479c3d4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Profile" className="object-cover w-full h-full" />
+                  <div className="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/70 to-transparent p-4">
+                    <div className="text-white font-bold text-xl">高橋 結衣</div>
+                    <div className="text-white/80 text-sm">兵庫県 神戸市出身 / 22歳</div>
+                  </div>
+                </div>
+                <p className="text-sm text-slate-600 mb-4 leading-relaxed">
+                  「〇〇高校ゴルフ部出身です！先輩方の伝統を受け継ぎ、今年こそプロテスト合格を目指して毎日練習しています。ご支援よろしくお願いします！」
+                </p>
+                <button className="w-full py-3 bg-emerald-800 text-white font-bold rounded-lg shadow-lg hover:bg-emerald-900">
+                  この選手を支援する
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ✨ Interactive AI Features Section ✨ */}
+      <section id="ai-demo" className="py-24 bg-emerald-50 border-y border-emerald-100">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <span className="flex items-center justify-center gap-2 text-emerald-700 font-bold tracking-wider text-sm uppercase mb-4">
+              <Sparkles size={18} /> Powered by Gemini
+            </span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-slate-900 mb-4">
+              AI コンシェルジュ体験
+            </h2>
+            <p className="text-slate-600 max-w-2xl mx-auto">
+              支援したい相手のイメージや、かけたい言葉を自由に入力してください。<br/>
+              Gemini AIが、あなたの「想い」に寄り添う提案を行います。
+            </p>
+          </div>
+
+          <div className="bg-white rounded-3xl shadow-xl border border-emerald-100 overflow-hidden">
+            <AIDemoTabs />
+          </div>
+        </div>
+      </section>
+
+      {/* Sponsorship Plans (The Core) */}
+      <section id="plans" className="py-24 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <span className="text-emerald-700 font-bold tracking-wider text-sm uppercase">Sponsorship Tiers</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-slate-900 mt-3 mb-6">
+              支援のカタチと、感謝のリターン
+            </h2>
+            <p className="text-slate-600">
+              月額の継続支援、またはスポットでの支援が選べます。<br/>
+              リターン（特典）は、あくまで選手からの「感謝のしるし」です。
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-8">
+            {/* Bronze Plan */}
+            <div className="bg-slate-50 rounded-2xl p-8 border border-slate-200 flex flex-col hover:shadow-lg transition-shadow">
+              <div className="mb-6">
+                <h3 className="text-xl font-bold text-slate-900">サポータープラン</h3>
+                <p className="text-sm text-slate-500 mt-2">遠征費の一部を気軽に支援</p>
+              </div>
+              <div className="mb-8">
+                <span className="text-4xl font-serif font-bold text-slate-900">¥10,000</span>
+                <span className="text-slate-500"> /月〜</span>
+              </div>
+              <div className="flex-1">
+                <h4 className="font-bold text-sm text-slate-900 mb-4 border-b border-slate-200 pb-2">感謝のリターン</h4>
+                <ul className="space-y-3">
+                  <ReturnItem text="選手からの御礼動画メッセージ" />
+                  <ReturnItem text="活動報告レポート（月1回）" />
+                  <ReturnItem text="公式サイトへの社名掲載" />
+                </ul>
+              </div>
+              <button className="mt-8 w-full py-3 bg-white border-2 border-slate-300 text-slate-600 font-bold rounded-xl hover:bg-slate-100 hover:text-slate-900 transition-colors">
+                このプランで応援
+              </button>
+            </div>
+
+            {/* Gold Plan */}
+            <div className="relative bg-white rounded-2xl p-8 border-2 border-emerald-600 shadow-xl flex flex-col transform md:-translate-y-4">
+              <div className="absolute top-0 right-0 bg-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-bl-xl rounded-tr-lg">
+                人気No.1
+              </div>
+              <div className="mb-6">
+                <h3 className="text-xl font-bold text-slate-900 flex items-center gap-2">
+                  <Star className="text-yellow-400 fill-yellow-400" size={20}/>
+                  パートナープラン
+                </h3>
+                <p className="text-sm text-slate-500 mt-2">ウェアロゴ掲載で本格支援</p>
+              </div>
+              <div className="mb-8">
+                <span className="text-4xl font-serif font-bold text-slate-900">¥50,000</span>
+                <span className="text-slate-500"> /月〜</span>
+              </div>
+              <div className="flex-1">
+                <h4 className="font-bold text-sm text-slate-900 mb-4 border-b border-slate-100 pb-2">感謝のリターン</h4>
+                <ul className="space-y-3">
+                  <ReturnItem text="ウェア・キャディバッグへのロゴ掲出" />
+                  <ReturnItem text="活動報告の限定公開SNSへの招待" />
+                  <ReturnItem text="年1回の「感謝ラウンド」ご招待" highlight />
+                  <ReturnItem text="社内コンペへの優先ゲスト参加権" />
+                </ul>
+              </div>
+              <button className="mt-8 w-full py-3 bg-emerald-800 text-white font-bold rounded-xl hover:bg-emerald-900 transition-colors shadow-lg">
+                スポンサーになる
+              </button>
+            </div>
+
+            {/* Event Spot */}
+            <div className="bg-slate-50 rounded-2xl p-8 border border-slate-200 flex flex-col hover:shadow-lg transition-shadow">
+              <div className="mb-6">
+                <h3 className="text-xl font-bold text-slate-900">イベント招聘</h3>
+                <p className="text-sm text-slate-500 mt-2">コンペや記念式典へのゲスト参加</p>
+              </div>
+              <div className="mb-8">
+                <span className="text-4xl font-serif font-bold text-slate-900">¥50,000</span>
+                <span className="text-slate-500"> 〜/回</span>
+              </div>
+              <div className="flex-1">
+                <h4 className="font-bold text-sm text-slate-900 mb-4 border-b border-slate-200 pb-2">提供内容</h4>
+                <ul className="space-y-3">
+                  <ReturnItem text="コンペでのゲストプレー・ドラコン対決" />
+                  <ReturnItem text="表彰式でのプレゼンター・スピーチ" />
+                  <ReturnItem text="参加者へのワンポイントレッスン" />
+                  <ReturnItem text="記念撮影・サイン会" />
+                </ul>
+              </div>
+              <button className="mt-8 w-full py-3 bg-white border-2 border-slate-300 text-slate-600 font-bold rounded-xl hover:bg-slate-100 hover:text-slate-900 transition-colors">
+                スポットで依頼
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Trust / Footer CTA */}
+      <section className="py-24 bg-slate-50">
+        <div className="max-w-4xl mx-auto px-4 text-center">
+          <h2 className="text-3xl font-serif font-bold text-slate-900 mb-8">
+            支援は、未来への投資。
+          </h2>
+          <p className="text-lg text-slate-600 mb-12">
+            あなたの会社のロゴを背負った選手が、いつかテレビの中で優勝カップを掲げる。<br/>
+            そんな物語の「第一章」を、ここから始めませんか？
+          </p>
+          <div className="flex flex-col sm:flex-row gap-6 justify-center">
+            <button className="bg-emerald-800 hover:bg-emerald-900 text-white px-10 py-5 rounded-full font-bold text-xl shadow-xl transition-all flex items-center justify-center gap-3">
+              支援できる選手を探す
+              <ChevronRight />
+            </button>
+          </div>
+          <p className="mt-8 text-sm text-slate-500">
+            ※ 登録企業の反社チェック・身元確認を厳格に行っております。<br/>
+            ※ 支援金は適格請求書（インボイス）の発行が可能です。
+          </p>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="bg-white border-t border-slate-200 py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-6">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 bg-emerald-800 rounded-full flex items-center justify-center text-white">
+              <Target size={16} />
+            </div>
+            <span className="font-serif font-bold text-xl text-slate-900">Golf Yell Patronage</span>
+          </div>
+          <div className="text-sm text-slate-500">
+            &copy; 2024 Golf Yell Inc. All rights reserved.
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+};
+
+// --- AI FEATURE COMPONENTS ---
+
+const AIDemoTabs = () => {
+  const [activeTab, setActiveTab] = useState('match');
+
+  return (
+    <div className="flex flex-col md:flex-row min-h-[500px]">
+      {/* Sidebar / Tabs */}
+      <div className="w-full md:w-1/3 bg-slate-50 border-r border-slate-100 p-6">
+        <h3 className="font-bold text-slate-900 mb-6 px-2">機能を選択</h3>
+        <div className="space-y-2">
+          <button
+            onClick={() => setActiveTab('match')}
+            className={`w-full text-left px-4 py-3 rounded-xl flex items-center gap-3 transition-all ${
+              activeTab === 'match' 
+                ? 'bg-emerald-100 text-emerald-800 font-bold ring-1 ring-emerald-200' 
+                : 'text-slate-600 hover:bg-white hover:shadow-sm'
+            }`}
+          >
+            <Search size={20} />
+            <div>
+              <div className="text-sm">パートナー探索</div>
+              <div className="text-xs opacity-70 font-normal">希望条件から選手を提案</div>
+            </div>
+          </button>
+          <button
+            onClick={() => setActiveTab('cheer')}
+            className={`w-full text-left px-4 py-3 rounded-xl flex items-center gap-3 transition-all ${
+              activeTab === 'cheer' 
+                ? 'bg-emerald-100 text-emerald-800 font-bold ring-1 ring-emerald-200' 
+                : 'text-slate-600 hover:bg-white hover:shadow-sm'
+            }`}
+          >
+            <MessageCircle size={20} />
+            <div>
+              <div className="text-sm">スマート・エール</div>
+              <div className="text-xs opacity-70 font-normal">応援メッセージを作成</div>
+            </div>
+          </button>
+        </div>
+        
+        <div className="mt-8 bg-white p-4 rounded-xl border border-slate-200 text-xs text-slate-500 leading-relaxed">
+          <p className="font-bold text-slate-700 mb-2">💡 Gemini AIについて</p>
+          Googleの最新AIモデル「Gemini」が、あなたの言葉のニュアンスを理解し、適切な候補者やメッセージを生成します。
+        </div>
+      </div>
+
+      {/* Content Area */}
+      <div className="w-full md:w-2/3 p-6 md:p-8 bg-white">
+        {activeTab === 'match' ? <AIMatchFeature /> : <AICheerFeature />}
+      </div>
+    </div>
+  );
+};
+
+const AIMatchFeature = () => {
+  const [query, setQuery] = useState('');
+  const [result, setResult] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleSearch = async () => {
+    if (!query.trim()) return;
+    setLoading(true);
+    setResult('');
+    
+    const systemPrompt = "あなたは女子プロゴルフのマッチングコンシェルジュです。ユーザーの要望（出身地、性格、応援したいタイプなど）に基づき、架空の登録選手データベースから最適な1名を選び、なぜその選手がおすすめなのかを感動的かつ情熱的にプレゼンしてください。文体は丁寧な日本語で。";
+    const userPrompt = `ユーザーの要望: ${query} \n\n 架空の選手データ: [鈴木さくら:千葉出身,努力家,ステップアップツアー], [高橋結衣:兵庫出身,明るい,プロテスト挑戦中], [渡辺愛:北海道出身,理論派,海外志向]`;
+    
+    const text = await callGeminiAPI(userPrompt, systemPrompt);
+    setResult(text);
+    setLoading(false);
+  };
+
+  return (
+    <div className="h-full flex flex-col">
+      <h3 className="text-xl font-serif font-bold text-slate-900 mb-2">AI パトロン・コンシェルジュ</h3>
+      <p className="text-slate-500 text-sm mb-6">「千葉出身の子」「とにかく根性がある子」など、自然な言葉で入力してください。</p>
+      
+      <div className="relative mb-6">
+        <textarea
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="例：千葉県出身で、なかなか結果が出ないけど諦めずに毎日練習しているような、応援しがいのある選手はいませんか？"
+          className="w-full p-4 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none resize-none h-32 text-sm"
+        />
+        <button
+          onClick={handleSearch}
+          disabled={loading || !query}
+          className="absolute bottom-3 right-3 bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 hover:bg-emerald-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        >
+          {loading ? <Loader2 className="animate-spin" size={16} /> : <Sparkles size={16} />}
+          AIで探す
+        </button>
+      </div>
+
+      {result && (
+        <div className="flex-1 bg-emerald-50/50 rounded-xl p-6 border border-emerald-100 animate-in fade-in slide-in-from-bottom-4 duration-500 overflow-y-auto">
+          <div className="flex items-center gap-2 mb-4">
+            <div className="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700">
+              <Sparkles size={16} />
+            </div>
+            <span className="font-bold text-emerald-900 text-sm">AIからの提案</span>
+          </div>
+          <p className="text-slate-700 text-sm leading-7 whitespace-pre-wrap">{result}</p>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const AICheerFeature = () => {
+  const [context, setContext] = useState('');
+  const [tone, setTone] = useState('warm'); // warm, passionate, calm
+  const [result, setResult] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleDraft = async () => {
+    if (!context.trim()) return;
+    setLoading(true);
+    setResult('');
+
+    const systemPrompt = "あなたは若手女子プロゴルファーのスポンサー企業です。選手の状況に合わせて、励ましや祝福のメッセージを作成してください。プレッシャーをかけすぎず、かつ温かい、「親心」を感じさせる文章にしてください。";
+    const userPrompt = `状況: ${context} \n トーン: ${tone === 'warm' ? '温かく優しい' : tone === 'passionate' ? '熱く情熱的' : '冷静で知的'}`;
+
+    const text = await callGeminiAPI(userPrompt, systemPrompt);
+    setResult(text);
+    setLoading(false);
+  };
+
+  return (
+    <div className="h-full flex flex-col">
+      <h3 className="text-xl font-serif font-bold text-slate-900 mb-2">スマート・エール機能</h3>
+      <p className="text-slate-500 text-sm mb-6">選手にかける言葉に迷った時、AIが状況に応じたメッセージを代筆します。</p>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        <div>
+           <label className="block text-xs font-bold text-slate-500 mb-2">どんな状況ですか？</label>
+           <input
+            type="text"
+            value={context}
+            onChange={(e) => setContext(e.target.value)}
+            placeholder="例：予選落ちして落ち込んでいる"
+            className="w-full p-3 rounded-lg border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          />
+        </div>
+        <div>
+           <label className="block text-xs font-bold text-slate-500 mb-2">メッセージの雰囲気</label>
+           <select 
+             value={tone}
+             onChange={(e) => setTone(e.target.value)}
+             className="w-full p-3 rounded-lg border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+           >
+             <option value="warm">温かく優しく（親心）</option>
+             <option value="passionate">熱く情熱的に（鼓舞）</option>
+             <option value="calm">冷静かつ知的に（分析）</option>
+           </select>
+        </div>
+      </div>
+
+      <div className="flex justify-end mb-6">
+        <button
+          onClick={handleDraft}
+          disabled={loading || !context}
+          className="bg-emerald-700 text-white px-6 py-2.5 rounded-lg text-sm font-bold flex items-center gap-2 hover:bg-emerald-800 disabled:opacity-50 transition-colors"
+        >
+          {loading ? <Loader2 className="animate-spin" size={16} /> : <Sparkles size={16} />}
+          AIで下書き作成
+        </button>
+      </div>
+
+      {result && (
+        <div className="flex-1 bg-white border border-slate-200 rounded-xl p-6 shadow-sm relative animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-400 to-teal-500 rounded-t-xl"></div>
+          <p className="text-slate-700 leading-7 font-serif text-lg">{result}</p>
+          <div className="mt-4 pt-4 border-t border-slate-100 flex justify-end">
+             <button className="text-xs text-slate-400 hover:text-emerald-600 flex items-center gap-1">
+               <Check size={14} /> コピーする
+             </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// Sub-components
+const FeatureItem = ({ icon, text }) => (
+  <div className="flex items-start gap-4 p-4 bg-white rounded-xl shadow-sm border border-slate-100">
+    <div className="text-emerald-600 mt-1">{icon}</div>
+    <span className="font-medium text-slate-700">{text}</span>
+  </div>
+);
+
+const ReturnItem = ({ text, highlight }) => (
+  <li className={`flex items-start gap-2 text-sm ${highlight ? 'text-emerald-700 font-bold' : 'text-slate-600'}`}>
+    <Check size={16} className={`mt-0.5 flex-shrink-0 ${highlight ? 'text-emerald-600' : 'text-slate-400'}`} />
+    {text}
+  </li>
+);
+
+export default LandingPage;
